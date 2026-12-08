@@ -20,8 +20,8 @@
 	},
 	"require": {
 		"php": ">=8.2",
-		"themehybrid/hybrid-core": "^7.0",
-		"themehybrid/hybrid-tools": "^2.0"
+		"themehybrid/hybrid-core": "^7.0 || ^8.0",
+		"themehybrid/hybrid-tools": "^2.0 || ^3.0"
 	},
 	"minimum-stability": "dev",
 	"prefer-stable": true,
