@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Base implementation of AssetsResolver — manifest resolution, versioning, path prep.
+ * Base implementation of AssetsResolver — versioning, path prep.
  */
 
 namespace Hybrid\Assets;
@@ -17,16 +17,6 @@ abstract class AssetsResolver implements AssetsResolverContract {
      * Assets directory path.
      */
     protected string $assetsDirectory = '/public';
-
-    /**
-     * The manifest directory path.
-     */
-    protected string $manifestDirectory = '';
-
-    /**
-     * File name of the Mix manifest.
-     */
-    protected string $manifestFileName = 'mix-manifest.json';
 
     /**
      * Container binding keys checked, in order, when resolving with
@@ -71,52 +61,6 @@ abstract class AssetsResolver implements AssetsResolverContract {
     }
 
     /**
-     * Set the manifest directory path.
-     *
-     * @param string $manifestDirectory Manifest directory path.
-     */
-    public function setManifestDirectory( string $manifestDirectory ): static {
-        // Empty directory path is not allowed.
-        if ( blank( $manifestDirectory ) ) {
-            return $this;
-        }
-
-        $this->manifestDirectory = $this->normalizeDirectory( $manifestDirectory );
-
-        return $this;
-    }
-
-    /**
-     * Get the manifest directory path.
-     */
-    public function getManifestDirectory(): string {
-        return $this->manifestDirectory;
-    }
-
-    /**
-     * Set the Mix manifest file name.
-     *
-     * A blank value (empty string, or whitespace-only) is ignored, keeping
-     * whatever file name (default or previously set) is already configured.
-     *
-     * @param string $manifestFileName Manifest file name.
-     */
-    public function setManifestFileName( string $manifestFileName ): static {
-        if ( ! blank( $manifestFileName ) ) {
-            $this->manifestFileName = Str::trim( $manifestFileName );
-        }
-
-        return $this;
-    }
-
-    /**
-     * Get the Mix manifest file name.
-     */
-    public function getManifestFileName(): string {
-        return $this->manifestFileName;
-    }
-
-    /**
      * Get the asset URL for a file.
      *
      * @param string $file Relative file path within the assets directory.
@@ -141,11 +85,10 @@ abstract class AssetsResolver implements AssetsResolverContract {
      *
      * @param string $file Relative file path, e.g. `js/admin/tabs.js`.
      * @param bool   $inherit Whether to check the inheritance chain (e.g. child theme) first.
-     * @param string $manifestDirectory Optional per-lookup manifest directory override.
      *
      * @throws InvalidAssetFileException
      */
-    public function asset( string $file, bool $inherit = false, string $manifestDirectory = '' ): Asset {
+    public function asset( string $file, bool $inherit = false ): Asset {
         $file = $this->normalizeFile( $file );
 
         if ( $inherit ) {
@@ -163,12 +106,12 @@ abstract class AssetsResolver implements AssetsResolverContract {
                 $candidate = $resolver->path( $lookupFile );
 
                 if ( is_file( $candidate ) && is_readable( $candidate ) ) {
-                    return $resolver->resolve( $lookupFile, $manifestDirectory );
+                    return $resolver->resolve( $lookupFile );
                 }
             }
         }
 
-        return $this->resolve( $this->prependAssetsDir( $file ), $manifestDirectory );
+        return $this->resolve( $this->prependAssetsDir( $file ) );
     }
 
     /**
@@ -269,15 +212,14 @@ abstract class AssetsResolver implements AssetsResolverContract {
     /**
      * Resolve an `Asset` against this resolver specifically, without consulting
      * the inheritance chain. Metadata is looked up via `.asset.php`, then
-     * the Mix manifest, then a filemtime-based hash fallback.
+     * then a content-hash fallback.
      *
      * @param string $file Relative file path to look up, e.g. `public/js/tabs.js`.
      */
-    public function resolve( string $file, string $manifestDirectory = '' ): Asset {
+    public function resolve( string $file ): Asset {
         return new Asset(
             assetResolver: $this,
-            file: $file,
-            manifestDirectory: $manifestDirectory
+            file: $file
         );
     }
 }

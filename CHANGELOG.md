@@ -2,6 +2,31 @@
 
 You can see the changes made via the [commit log](https://github.com/themehybrid/hybrid-assets/commits/master) for the latest release.
 
+## [Unreleased]
+
+### Breaking
+
+- **Laravel Mix manifests are no longer read.**
+  - **You'll notice:** `setManifestDirectory()`, `setManifestFileName()`, `getManifestDirectory()` and `getManifestFileName()` no longer exist, and the resolver no longer reads `mix-manifest.json`.
+  - **Fix:** build with `@wordpress/scripts`, which writes a `.asset.php` file next to each entry, and delete the manifest calls. A theme still on Laravel Mix needs the previous release.
+  - **Why:** Hybrid projects build with wp-scripts. Vite support is planned.
+- **`asset()` and `resolve()` take no manifest directory argument.**
+  - **You'll notice:** the third argument of `asset()` and the second argument of `resolve()` are removed. A call that passes it throws `ArgumentCountError`.
+  - **Fix:** drop the argument.
+
+```php
+// Before
+Assets::asset( 'js/app.js', true, '/assets' );
+
+// After
+Assets::asset( 'js/app.js', true );
+```
+
+### Changed
+
+- `composer.json` lists `Hybrid\Assets\AssetsServiceProvider` under `extra.hybrid-core.providers`, so Hybrid Core registers it. An existing `$app->register( \Hybrid\Assets\AssetsServiceProvider::class )` call still works and does not register it twice.
+- The version of an asset comes from its `.asset.php` file. Without one, it is a content hash of the file.
+
 ## [1.0.0-alpha.6] - 2026-10-22
 
 Adds inline SVG rendering. No breaking changes to existing APIs.

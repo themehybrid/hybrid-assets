@@ -46,49 +46,10 @@ it( 'setAssetsDirectory() with invalid input is still fluent', function () {
     expect( $resolver->setAssetsDirectory( '' ) )->toBe( $resolver );
 } );
 
-it( 'normalizes the manifest directory the same way', function () {
-    $resolver = new FakeResolver( $this->themeRoot );
-    $resolver->setManifestDirectory( '/dist/' );
-
-    expect( $resolver->getManifestDirectory() )->toBe( '/dist' );
-} );
-
-it( 'defaults to the mix-manifest.json file name and allows overriding it', function () {
-    $resolver = new FakeResolver( $this->themeRoot );
-
-    expect( $resolver->getManifestFileName() )->toBe( 'mix-manifest.json' );
-
-    $resolver->setManifestFileName( 'custom-manifest.json' );
-
-    expect( $resolver->getManifestFileName() )->toBe( 'custom-manifest.json' );
-} );
-
-it( 'ignores a blank manifest file name and keeps the current one', function ( string $blank ) {
-    $resolver = new FakeResolver( $this->themeRoot );
-    $resolver->setManifestFileName( 'custom-manifest.json' );
-
-    $resolver->setManifestFileName( $blank );
-
-    expect( $resolver->getManifestFileName() )->toBe( 'custom-manifest.json' );
-} )->with( [
-    'empty string'     => [ '' ],
-    'whitespace only'  => [ '   ' ],
-    'tab/newline only' => [ "\t\n" ],
-] );
-
-it( 'trims a manifest file name with surrounding whitespace', function () {
-    $resolver = new FakeResolver( $this->themeRoot );
-    $resolver->setManifestFileName( '  custom-manifest.json  ' );
-
-    expect( $resolver->getManifestFileName() )->toBe( 'custom-manifest.json' );
-} );
-
 it( 'setters are fluent', function () {
     $resolver = new FakeResolver( $this->themeRoot );
 
-    expect( $resolver->setAssetsDirectory( 'public' ) )->toBe( $resolver )
-        ->and( $resolver->setManifestDirectory( 'public' ) )->toBe( $resolver )
-        ->and( $resolver->setManifestFileName( 'x.json' ) )->toBe( $resolver );
+    expect( $resolver->setAssetsDirectory( 'public' ) )->toBe( $resolver );
 } );
 
 // -- normalizeFile() ----------------------------------------------------------
@@ -248,4 +209,15 @@ it( 'skips resolvers in the chain that do not exist', function () {
     $asset = $resolver->asset( 'js/override.js', inherit: true );
 
     expect( $asset->path() )->toBe( $this->themeRoot . '/public/js/override.js' );
+} );
+
+it( 'has no Laravel Mix manifest settings', function () {
+    expect( method_exists( \Hybrid\Assets\AssetsResolver::class, 'setManifestDirectory' ) )->toBeFalse()
+        ->and( method_exists( \Hybrid\Assets\AssetsResolver::class, 'setManifestFileName' ) )->toBeFalse();
+} );
+
+it( 'registers its service provider through package discovery', function () {
+    $composer = json_decode( file_get_contents( dirname( __DIR__, 3 ) . '/composer.json' ), true );
+
+    expect( $composer['extra']['hybrid-core']['providers'] ?? [] )->toBe( [ \Hybrid\Assets\AssetsServiceProvider::class ] );
 } );

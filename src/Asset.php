@@ -20,8 +20,7 @@ final class Asset implements AssetContract {
      */
     public function __construct(
         protected AssetsResolver $assetResolver,
-        protected string $file,
-        protected string $manifestDirectory
+        protected string $file
     ) {}
 
     public function file(): string {
@@ -46,9 +45,7 @@ final class Asset implements AssetContract {
      * Get the asset's script/style dependencies.
      *
      * For WordPress-style assets (those with a `.asset.php` meta file), returns
-     * the dependencies declared in that file. For Laravel Mix assets (using
-     * `mix-manifest.json`), returns an empty array as Mix manifests do not
-     * track dependency information.
+     * the dependencies declared in that file, else an empty array.
      *
      * @param array<int, string> $additional Additional dependency handles to merge in.
      *
@@ -61,8 +58,7 @@ final class Asset implements AssetContract {
     /**
      * Get the asset's cache-busting version string.
      *
-     * Prefers a version from the resolved meta data (`.asset.php` or Mix
-     * manifest); falls back to a content hash of the file itself when
+     * Prefers a version from the resolved meta data (`.asset.php`); falls back to a content hash of the file itself when
      * neither source provides one.
      *
      * @return string|null Version string, or null if the file doesn't exist.
@@ -72,7 +68,7 @@ final class Asset implements AssetContract {
     }
 
     /**
-     * Compute a short content hash for cache-busting when no manifest or
+     * Compute a short content hash for cache-busting when no
      * `.asset.php` version is available.
      *
      * @return string|null 20-character MD5 prefix, or null if the file doesn't exist.

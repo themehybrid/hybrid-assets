@@ -30,6 +30,13 @@
 			"Hybrid\\Assets\\": "src/"
 		}
 	},
+	"extra": {
+		"hybrid-core": {
+			"providers": [
+				"Hybrid\\Assets\\AssetsServiceProvider"
+			]
+		}
+	},
 	"config": {
 		"sort-packages": true
 	},
