@@ -22,6 +22,11 @@ Assets::asset( 'js/app.js', true, '/assets' );
 Assets::asset( 'js/app.js', true );
 ```
 
+- **WordPress 7.2 or later is required.**
+  - **You'll notice:** an inline SVG with HTML inside `<foreignObject>` renders as an empty string. On 7.1 (tested on 7.1.3) the HTML tags were stripped and their text kept.
+  - **Fix:** update WordPress to 7.2. Move any text out of `<foreignObject>` into an SVG `<text>` element.
+  - **Why:** WordPress 7.2 reimplements `wp_kses()` with the HTML Tag Processor ([changeset 64233](https://core.trac.wordpress.org/changeset/64233), as cited by the upstream sanitizer tests), which rejects the whole SVG in that case. The test suite runs on 7.2.
+
 ### Changed
 
 - `composer.json` lists `Hybrid\Assets\AssetsServiceProvider` under `extra.hybrid-core.providers`, so Hybrid Core registers it. An existing `$app->register( \Hybrid\Assets\AssetsServiceProvider::class )` call still works and does not register it twice.

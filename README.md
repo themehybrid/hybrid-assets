@@ -18,7 +18,7 @@ WordPress asset registration usually means hardcoding URLs, manually tracking `f
 - PHP 8.2+
 - [Hybrid Core](https://github.com/themehybrid/hybrid-core) ^7.0
 - [Hybrid Tools](https://github.com/themehybrid/hybrid-tools) ^2.0
-- WordPress 7.0+
+- WordPress 7.2+
 
 ## Installation
 
@@ -195,8 +195,6 @@ $markup = Assets::svg( 'images/icons/arrow.svg' )->render();  // return
 ```
 
 Markup is **sanitized by default** against an allow-list vendored from an open WordPress core pull request ([#12197](https://github.com/WordPress/wordpress-develop/pull/12197)). It strips scripts, event handlers, `javascript:` / `data:` URLs (in `href` and `xlink:href`), `<animate>` / `<set>`, and disallowed elements. Once core ships that sanitizer, this package will call core's instead. A file that is missing, unreadable, or contains no valid SVG renders as an empty string rather than throwing.
-
-On WordPress 7.0, `wp_kses()` cannot keep attribute names that contain a colon, so `xmlns:xlink` is dropped and `xlink:href` is rewritten to `href`. Unsafe URLs are still removed. WordPress 7.1 keeps both.
 
 Inheritance works as it does for `asset()`:
 

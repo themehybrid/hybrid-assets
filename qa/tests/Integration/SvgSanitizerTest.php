@@ -7,7 +7,7 @@
 |
 | The dataset below is ported verbatim from WordPress core's own
 | `data_sanitize_inline_svg()` (tests/phpunit/tests/icons/wpIconsRegistry.php,
-| Trac #64651 / PR #12197, commit c129d8c). That is the point: these are not
+| Trac #64651 / PR #12197, re-synced 2026-12-16 with PR head 2ac595f). That is the point: these are not
 | our expectations, they are core's. If our vendored copy ever diverges from upstream behaviour
 | — because we edited it, or because a core change wasn't pulled through —
 | these go red with a concrete diff.
@@ -24,8 +24,30 @@
 
 use Hybrid\Assets\Support\SvgSanitizer;
 
+// Core's assertEqualHTML() helper, copied verbatim from wordpress-develop
+// (tests/phpunit/includes, 7.2 branch) because the installed test library
+// does not ship it.
+if ( ! function_exists( 'build_visual_html_tree' ) ) {
+    require_once dirname( __DIR__ ) . '/Support/build-visual-html-tree.php';
+}
+
 it( 'matches WordPress core sanitizer expectations', function ( string $input, string $expected ) {
-    expect( SvgSanitizer::sanitize( $input ) )->toBe( $expected );
+    $actual = SvgSanitizer::sanitize( $input );
+
+    if ( '' === $expected || '' === $actual ) {
+        expect( $actual )->toBe( $expected );
+
+        return;
+    }
+
+    // WordPress 7.2 reorders attributes, so compare the parsed trees as core does.
+    expect( build_visual_html_tree( $actual, '<body>' ) )
+        ->toBe( build_visual_html_tree( $expected, '<body>' ) );
+
+    // The tree drops the tail of a style value after a second colon and keeps
+    // only the first of duplicate attributes. Reordering and the case of SVG
+    // names aside, the raw strings must still hold the same characters.
+    expect( count_chars( strtolower( $actual ), 1 ) )->toBe( count_chars( strtolower( $expected ), 1 ) );
 } )->with( function (): array {
     $xlink = ' xmlns:xlink="http://www.w3.org/1999/xlink"';
 
@@ -109,9 +131,9 @@ it( 'matches WordPress core sanitizer expectations', function ( string $input, s
             'input'    => '<svg xmlns="http://www.w3.org/2000/svg"><p>paragraph content</p><path d="M0 0h24v24H0z" /><div>div content</div></svg>',
             'expected' => '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
         ),
-        'strips foreignObject but keeps text content'  => array(
+        'rejects html inside foreignObject'            => array(
             'input'    => '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject><p>paragraph content</p><script>alert(1)</script></foreignObject><path d="M0 0h24v24H0z" /></svg>',
-            'expected' => '<svg xmlns="http://www.w3.org/2000/svg">paragraph contentalert(1)<path d="M0 0h24v24H0z" /></svg>',
+            'expected' => '',
         ),
         'strips script tags'                           => array(
             'input'    => '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><path d="M0 0h24v24H0z" /></svg>',
