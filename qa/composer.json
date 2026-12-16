@@ -3,18 +3,6 @@
 	"description": "Test suite for hybrid-assets. Its own Composer project, so Pest's PHP 8.4 requirement never reaches the package's PHP 8.2 floor.",
 	"type": "project",
 	"license": "GPL-2.0-or-later",
-	"repositories": [
-		{
-			"type": "path",
-			"url": "..",
-			"options": {
-				"symlink": true,
-				"versions": {
-					"themehybrid/hybrid-assets": "1.0.x-dev"
-				}
-			}
-		}
-	],
 	"require-dev": {
 		"alvarodelera/pest-wp-plugin": "^2.0",
 		"pestphp/pest": "^5.0",

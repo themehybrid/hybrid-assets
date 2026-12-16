@@ -64,3 +64,10 @@ it( 'ignores a mix-manifest.json entry and versions by content hash', function (
 
     expect( $asset->version() )->toBe( substr( md5_file( $this->themeRoot . '/public/js/mixed.js' ), 0, 20 ) );
 } );
+
+it( 'treats an .asset.php file that does not return an array as no meta data', function () {
+    $asset = $this->resolver->asset( 'js/bad-meta.js' );
+
+    expect( $asset->dependencies() )->toBe( [] )
+        ->and( $asset->version() )->toBe( substr( md5_file( $this->themeRoot . '/public/js/bad-meta.js' ), 0, 20 ) );
+} );
