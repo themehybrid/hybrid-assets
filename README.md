@@ -16,8 +16,8 @@ WordPress asset registration usually means hardcoding URLs, manually tracking `f
 ## Requirements
 
 - PHP 8.2+
-- [Hybrid Core](https://github.com/themehybrid/hybrid-core) ^7.0
-- [Hybrid Tools](https://github.com/themehybrid/hybrid-tools) ^2.0
+- [Hybrid Core](https://github.com/themehybrid/hybrid-core) ^7.0 or ^8.0
+- [Hybrid Tools](https://github.com/themehybrid/hybrid-tools) ^2.0 or ^3.0
 - WordPress 7.2+
 
 ## Installation

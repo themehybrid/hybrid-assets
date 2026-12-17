@@ -2,7 +2,7 @@
 
 You can see the changes made via the [commit log](https://github.com/themehybrid/hybrid-assets/commits/master) for the latest release.
 
-## [Unreleased]
+## [1.0.0-alpha.7] - 2026-12-17
 
 ### Breaking
 
