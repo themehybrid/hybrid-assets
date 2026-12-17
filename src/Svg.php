@@ -11,7 +11,7 @@ use Hybrid\Assets\Support\SvgSanitizer;
  *
  * Deliberately does not extend or implement `Asset`: an SVG's meaning is its
  * markup, not a URL + version + dependency list, so none of `Asset`'s
- * version-hash or `.asset.php`/manifest machinery applies here. Composition
+ * version-hash or `.asset.php` machinery applies here. Composition
  * over `Asset` for path resolution only, keeps that machinery out of reach.
  */
 final class Svg implements SvgContract {

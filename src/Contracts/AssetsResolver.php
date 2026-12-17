@@ -46,22 +46,12 @@ interface AssetsResolver {
      *
      * @param string $file Relative file path, e.g. `js/admin/tabs.js`.
      * @param bool   $inherit Whether to check the inheritance chain (e.g. child theme) first.
-     * @param string $manifestDirectory Optional per-lookup manifest directory override.
      */
-    public function asset( string $file, bool $inherit = false, string $manifestDirectory = '' ): Asset;
+    public function asset( string $file, bool $inherit = false ): Asset;
 
     /**
      * Get the assets directory path.
      */
     public function getAssetsDirectory(): string;
 
-    /**
-     * Get the manifest directory path, if one was configured.
-     */
-    public function getManifestDirectory(): string;
-
-    /**
-     * Get the Mix manifest file name.
-     */
-    public function getManifestFileName(): string;
 }

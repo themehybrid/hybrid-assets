@@ -2,6 +2,36 @@
 
 You can see the changes made via the [commit log](https://github.com/themehybrid/hybrid-assets/commits/master) for the latest release.
 
+## [1.0.0-alpha.7] - 2026-12-17
+
+### Breaking
+
+- **Laravel Mix manifests are no longer read.**
+  - **You'll notice:** `setManifestDirectory()`, `setManifestFileName()`, `getManifestDirectory()` and `getManifestFileName()` no longer exist, and the resolver no longer reads `mix-manifest.json`.
+  - **Fix:** build with `@wordpress/scripts`, which writes a `.asset.php` file next to each entry, and delete the manifest calls. A theme still on Laravel Mix needs the previous release.
+  - **Why:** Hybrid projects build with wp-scripts. Vite support is planned.
+- **`asset()` and `resolve()` take no manifest directory argument.**
+  - **You'll notice:** the third argument of `asset()` and the second argument of `resolve()` are removed. A call that passes it throws `ArgumentCountError`.
+  - **Fix:** drop the argument.
+
+```php
+// Before
+Assets::asset( 'js/app.js', true, '/assets' );
+
+// After
+Assets::asset( 'js/app.js', true );
+```
+
+- **WordPress 7.2 or later is required.**
+  - **You'll notice:** an inline SVG with HTML inside `<foreignObject>` renders as an empty string. On 7.1 (tested on 7.1.3) the HTML tags were stripped and their text kept.
+  - **Fix:** update WordPress to 7.2. Move any text out of `<foreignObject>` into an SVG `<text>` element.
+  - **Why:** WordPress 7.2 reimplements `wp_kses()` with the HTML Tag Processor ([changeset 64233](https://core.trac.wordpress.org/changeset/64233), as cited by the upstream sanitizer tests), which rejects the whole SVG in that case. The test suite runs on 7.2.
+
+### Changed
+
+- `composer.json` lists `Hybrid\Assets\AssetsServiceProvider` under `extra.hybrid-core.providers`, so Hybrid Core registers it. An existing `$app->register( \Hybrid\Assets\AssetsServiceProvider::class )` call still works and does not register it twice.
+- The version of an asset comes from its `.asset.php` file. Without one, it is a content hash of the file.
+
 ## [1.0.0-alpha.6] - 2026-10-22
 
 Adds inline SVG rendering. No breaking changes to existing APIs.

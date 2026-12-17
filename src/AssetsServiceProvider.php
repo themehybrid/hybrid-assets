@@ -17,8 +17,8 @@ class AssetsServiceProvider extends ServiceProvider {
         $this->app->singleton( ParentTheme::class );
         $this->app->singleton( ChildTheme::class );
 
-        // Plugin carries per-consumer state (plugin file, override directory,
-        // manifest cache) — a singleton here would leak one plugin's config
+        // Plugin carries per-consumer state (plugin file, override directory)
+        // — a singleton here would leak one plugin's config
         // into another's resolution. Every consumer gets its own instance.
         $this->app->bind( Plugin::class );
     }

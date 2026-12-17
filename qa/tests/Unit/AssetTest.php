@@ -44,25 +44,6 @@ it( 'reads the version from an .asset.php meta file', function () {
     expect( $asset->version() )->toBe( 'asset-php-version-123' );
 } );
 
-it( 'has no dependencies for a Mix-only asset', function () {
-    $asset = $this->resolver->asset( 'js/mixed.js' );
-
-    expect( $asset->dependencies() )->toBe( [] )
-        ->and( $asset->dependencies( [ 'jquery' ] ) )->toBe( [ 'jquery' ] );
-} );
-
-it( 'reads a query-string style version from mix-manifest.json', function () {
-    $asset = $this->resolver->asset( 'css/mixed.css' );
-
-    expect( $asset->version() )->toBe( 'deadbeef1234' );
-} );
-
-it( 'reads a filename-hash style version from mix-manifest.json', function () {
-    $asset = $this->resolver->asset( 'js/mixed.js' );
-
-    expect( $asset->version() )->toBe( 'ab12cd34' );
-} );
-
 it( 'falls back to a content hash when no meta data source has an entry', function () {
     $asset = $this->resolver->asset( 'js/no-meta.js' );
 
@@ -78,28 +59,15 @@ it( 'returns a null version when the file does not exist and there is no meta da
     expect( $asset->version() )->toBeNull();
 } );
 
-it( 'prefers the .asset.php file over the Mix manifest when both could apply', function () {
-    // app.js only has an .asset.php entry; confirm it never falls through
-    // to a (nonexistent) manifest lookup that could hide the real value.
-    $asset = $this->resolver->asset( 'js/app.js' );
+it( 'ignores a mix-manifest.json entry and versions by content hash', function () {
+    $asset = $this->resolver->asset( 'js/mixed.js' );
 
-    expect( $asset->version() )->toBe( 'asset-php-version-123' );
+    expect( $asset->version() )->toBe( substr( md5_file( $this->themeRoot . '/public/js/mixed.js' ), 0, 20 ) );
 } );
 
-it( 'lets a per-lookup manifest directory override the resolver defaults', function () {
-    // `dist/mix-manifest.json` keys its entries relative to `/dist`, not the
-    // resolver's `/public` assets directory — only passing the manifest
-    // directory explicitly lets the key-stripping match up.
-    $asset = $this->resolver->asset( 'dist/js/nested.js', false, 'public/dist' );
+it( 'treats an .asset.php file that does not return an array as no meta data', function () {
+    $asset = $this->resolver->asset( 'js/bad-meta.js' );
 
-    expect( $asset->version() )->toBe( 'deadbeef99' );
-} );
-
-it( 'lets a resolver-level manifest directory override the assets directory', function () {
-    $resolver = ( new FakeResolver( $this->themeRoot, 'https://example.test' ) )
-        ->setManifestDirectory( 'public/dist' );
-
-    $asset = $resolver->asset( 'dist/js/nested.js' );
-
-    expect( $asset->version() )->toBe( 'deadbeef99' );
+    expect( $asset->dependencies() )->toBe( [] )
+        ->and( $asset->version() )->toBe( substr( md5_file( $this->themeRoot . '/public/js/bad-meta.js' ), 0, 20 ) );
 } );

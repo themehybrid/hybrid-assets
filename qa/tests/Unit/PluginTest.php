@@ -49,6 +49,15 @@ it( 'setOverrideAssetsDirectory() is fluent', function () {
     expect( $plugin->setOverrideAssetsDirectory( 'public/x' ) )->toBe( $plugin );
 } );
 
+it( 'ignores an empty override assets directory', function () {
+    $plugin = ( new Plugin )
+        ->setPluginFile( WP_PLUGIN_DIR . '/my-plugin/my-plugin.php' )
+        ->setOverrideAssetsDirectory( 'public/custom-name' )
+        ->setOverrideAssetsDirectory( '' );
+
+    expect( $plugin->getOverrideAssetsDirectory() )->toBe( '/public/custom-name' );
+} );
+
 // -- path()/url() --------------------------------------------------------------
 
 /*

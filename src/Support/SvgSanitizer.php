@@ -9,10 +9,14 @@ namespace Hybrid\Assets\Support;
  * VENDORED CODE — NOT OURS. TRACK, DON'T MODIFY.
  * ---------------------------------------------------------------------
  * Source:  WP_Icons_Registry::sanitize_inline_svg() + get_allowed_attribute_list()
- * Ticket:  https://core.trac.wordpress.org/ticket/64847
+ * Ticket:  https://core.trac.wordpress.org/ticket/65795 (PR); its tests
+ *          tag https://core.trac.wordpress.org/ticket/64651
  * PR:      https://github.com/WordPress/wordpress-develop/pull/12197
  * Ported:  2026-10-22, from PR commit c129d8c ("Harden the SVG sanitizer
  *          against href overrides and self-closing roots")
+ * Checked: 2026-12-16, against PR head 2ac595f and Gutenberg PR #75550
+ *          head 06a86a9. Rules unchanged; the upstream diff adds type
+ *          declarations, @since tags and comments.
  * License: GPL-2.0-or-later
  */
 final class SvgSanitizer {
@@ -789,7 +793,7 @@ final class SvgSanitizer {
      *
      * @return array Attribute names mapped to true.
      */
-    private static function getAllowedAttributeList( ...$attribute_names ) {
+    private static function getAllowedAttributeList( ...$attribute_names ): array {
         return array_fill_keys( $attribute_names, true );
     }
 }

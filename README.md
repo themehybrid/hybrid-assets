@@ -2,7 +2,7 @@
 
 Asset (CSS/JS etc.) resolution for [Hybrid Core](https://github.com/themehybrid/hybrid-core).
 
-Hybrid Assets gives themes and plugins a single, consistent API for resolving asset **URLs**, **filesystem paths**, **dependencies**, and **cache-busting versions** — with automatic support for child-theme overrides, wp-scripts `.asset.php` metadata, and Laravel Mix manifests.
+Hybrid Assets gives themes and plugins a single, consistent API for resolving asset **URLs**, **filesystem paths**, **dependencies**, and **cache-busting versions** — with automatic support for child-theme overrides, and wp-scripts `.asset.php` metadata.
 
 ## Why
 
@@ -10,15 +10,15 @@ WordPress asset registration usually means hardcoding URLs, manually tracking `f
 
 - **One API** for themes and plugins alike (`path()`, `url()`, `assetUrl()`, `assetPath()`, `asset()`)
 - **Automatic inheritance** (when the `inherit` param is `true`) — child theme → parent theme → plugin fallback chain
-- **Automatic versioning** — reads `wp-scripts` `.asset.php` files or Laravel Mix `mix-manifest.json`, falling back to a content hash
+- **Automatic versioning** — reads the version from the `wp-scripts` `.asset.php` file, else uses a content hash
 - **Dependency resolution** — reads `wp_enqueue_script`/`style` dependency arrays straight out of `.asset.php`
 
 ## Requirements
 
 - PHP 8.2+
-- [Hybrid Core](https://github.com/themehybrid/hybrid-core) ^7.0
-- [Hybrid Tools](https://github.com/themehybrid/hybrid-tools) ^2.0
-- WordPress 7.0+
+- [Hybrid Core](https://github.com/themehybrid/hybrid-core) ^7.0 or ^8.0
+- [Hybrid Tools](https://github.com/themehybrid/hybrid-tools) ^2.0 or ^3.0
+- WordPress 7.2+
 
 ## Installation
 
@@ -26,13 +26,9 @@ WordPress asset registration usually means hardcoding URLs, manually tracking `f
 composer require themehybrid/hybrid-assets
 ```
 
-Register the service provider on your container:
+Hybrid Core finds `AssetsServiceProvider` through Composer package discovery (`extra.hybrid-core.providers` in this package's `composer.json`). To register it yourself instead, call `$app->register( \Hybrid\Assets\AssetsServiceProvider::class )`; a provider is never registered twice. To turn discovery off for this package, add `"themehybrid/hybrid-assets"` to `extra.hybrid-core.dont-discover` in the `composer.json` at your base path.
 
-```php
-$app->register( \Hybrid\Assets\AssetsServiceProvider::class );
-```
-
-This binds `ParentTheme` and `ChildTheme` as singletons, and `Plugin` as a fresh (non-shared) binding — each plugin carries its own config (plugin file, override directory, manifest settings), so instances can't be shared between consumers.
+The provider binds `ParentTheme` and `ChildTheme` as singletons, and `Plugin` as a fresh (non-shared) binding — each plugin carries its own config (plugin file, override directory), so instances can't be shared between consumers.
 
 ## Setting up a resolver
 
@@ -47,7 +43,6 @@ $this->app->singleton( 'my-theme/assets', static function ( $app ) {
     /** @var ParentTheme $theme */
     $theme = $app->make( ParentTheme::class );
     $theme->setAssetsDirectory( '/assets' );
-    $theme->setManifestDirectory( '/assets' );
 
     return $theme;
 } );
@@ -103,7 +98,7 @@ use Hybrid\Core\Facades\Facade;
  * @method static string path(string $file)
  * @method static string assetUrl(string $file, bool $inherit)
  * @method static string assetPath(string $file, bool $inherit)
- * @method static \Hybrid\Assets\Asset asset(string $file, bool $inherit, string $overrideManifestDirectory = '')
+ * @method static \Hybrid\Assets\Asset asset(string $file, bool $inherit)
  * @method static \Hybrid\Assets\Svg svg(string $file, bool $inherit = false)
  */
 class Assets extends Facade {
@@ -125,7 +120,7 @@ wp_enqueue_script(
     'my-file',
     $asset->url(),
     $asset->dependencies(), // read from js/app.asset.php, if present
-    $asset->version(), // from .asset.php, mix-manifest.json, or a content hash
+    $asset->version(), // from .asset.php, or a content hash
     true
 );
 ```
@@ -146,7 +141,7 @@ use Hybrid\Core\Facades\Facade;
  * @method static string path(string $file)
  * @method static string assetUrl(string $file, bool $inherit)
  * @method static string assetPath(string $file, bool $inherit)
- * @method static \Hybrid\Assets\Asset asset(string $file, bool $inherit, string $overrideManifestDirectory = '')
+ * @method static \Hybrid\Assets\Asset asset(string $file, bool $inherit)
  * @method static \Hybrid\Assets\Svg svg(string $file, bool $inherit = false)
  */
 class Assets extends Facade {
@@ -166,7 +161,7 @@ wp_register_script(
     'my-file',
     $asset->url(),
     $asset->dependencies(), // read from js/my-file.asset.php, if present
-    $asset->version(),      // from .asset.php, mix-manifest.json, or a content hash
+    $asset->version(),      // from .asset.php, or a content hash
     true
 );
 ```
@@ -184,16 +179,11 @@ Assets::asset( 'js/my-file.js', true );
 Assets::asset( 'js/my-file.js', true );
 ```
 
-### Laravel Mix support
+### Build tools
 
-If your build uses Laravel Mix instead of `@wordpress/scripts`, point Hybrid Assets at the manifest when you bind it:
+Hybrid Assets reads the `.asset.php` file that `@wordpress/scripts` writes next to each entry. Laravel Mix manifests are not read. Vite support is planned.
 
-```php
-$theme->setManifestDirectory( '/assets' );          // where mix-manifest.json lives
-$theme->setManifestFileName( 'mix-manifest.json' );  // default, rarely needs changing
-```
-
-Metadata resolution order is always: **`.asset.php` → `mix-manifest.json` → content hash fallback.**
+Metadata resolution order is: **`.asset.php`, then a content hash.**
 
 ### Inline SVG
 
@@ -205,8 +195,6 @@ $markup = Assets::svg( 'images/icons/arrow.svg' )->render();  // return
 ```
 
 Markup is **sanitized by default** against an allow-list vendored from an open WordPress core pull request ([#12197](https://github.com/WordPress/wordpress-develop/pull/12197)). It strips scripts, event handlers, `javascript:` / `data:` URLs (in `href` and `xlink:href`), `<animate>` / `<set>`, and disallowed elements. Once core ships that sanitizer, this package will call core's instead. A file that is missing, unreadable, or contains no valid SVG renders as an empty string rather than throwing.
-
-On WordPress 7.0, `wp_kses()` cannot keep attribute names that contain a colon, so `xmlns:xlink` is dropped and `xlink:href` is rewritten to `href`. Unsafe URLs are still removed. WordPress 7.1 keeps both.
 
 Inheritance works as it does for `asset()`:
 
@@ -233,7 +221,7 @@ asset( $file, inherit: true )
               ├─ url()          → resolver->url( $file )
               ├─ path()         → resolver->path( $file )
               ├─ dependencies() → from .asset.php, else []
-              └─ version()      → .asset.php → mix-manifest.json → md5_file() hash
+              └─ version()      → .asset.php → content hash
 ```
 
 ## Exceptions
@@ -252,14 +240,14 @@ All exceptions implement `Hybrid\Assets\Contracts\AssetsException`, so the whole
 | Class | Role |
 |---|---|
 | `Contracts\AssetsResolver` | Contract: `path()`, `url()`, `asset()`, `svg()`, `assetUrl()`, `assetPath()` |
-| `AssetsResolver` | Abstract base: resolution, inheritance chain, manifest handling — extended by all three resolvers below |
+| `AssetsResolver` | Abstract base: resolution, inheritance chain — extended by all three resolvers below |
 | `ParentTheme` | Resolves assets in the active parent theme |
 | `ChildTheme` | Resolves assets in the active child theme, if one exists |
 | `Plugin` | Resolves assets in a specific plugin; supports override directories |
 | `Asset` | Immutable, fully-resolved asset (URL, path, dependencies, version) |
 | `Svg` | Reads and sanitizes an SVG for inline rendering |
 | `Support\SvgSanitizer` | Allow-list sanitizer, vendored from WordPress core PR #12197 |
-| `Concerns\AssetMetaData` | Trait: reads `.asset.php` / `mix-manifest.json` metadata, path-traversal safe |
+| `Concerns\AssetMetaData` | Trait: reads `.asset.php` metadata, path-traversal safe |
 | `AssetsServiceProvider` | Registers the above with the Hybrid Core container |
 
 ## License
